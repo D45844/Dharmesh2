@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Dharmesh Aviator - Crash Game</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700&family=Rubik:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    html, body { height: 100%; width: 100%; }
+    body {
+      margin: 0; padding: 0;
+      background: linear-gradient(135deg, #0e1630 60%, #22125e 100%);
+      font-family: 'Rubik', Arial, sans-serif;
+      color: #fff;
+      min-height: 100vh;
+      overflow-x: hidden;
+      display: flex;
+      transform: scale(0.85);
+      transform-origin: top left;
+    }
+    @media(max-width: 900px) {
+      body { transform: none; }
+      .main-content {margin-left:0;}
+      .sidebar {display:none;}
+      .game-area {width:96vw;}
+      .topnav {padding:0 10px;}
+      .resp {width:93vw;}
+      .bet-history-panel {width:93vw;}
+    }
+    .main-content { margin-left: 220px; flex: 1; min-height:100vh; display: flex; flex-direction: column;}
+    .sidebar { width: 220px; background: #13203b; color: #fff; min-height: 100vh; box-shadow: 2px 0 24px #0004; position: fixed; left: 0; top: 0; bottom: 0; z-index: 10;}
+    .sidebar-header { padding: 22px 0 10px 28px; font-size: 1.7rem; font-family: 'Orbitron', Arial, sans-serif; color: #4abfff; letter-spacing: 2px; display: flex; align-items: center; gap:8px;}
+    .categories { margin-top: 20px; padding-left: 20px;}
+    .category { display: flex; align-items: center; gap:12px; padding: 5px 0; font-size: 1.07rem; cursor: pointer; border-radius: 8px; margin-right: 16px; margin-bottom:2px; transition: background 0.17s;}
+    .category:hover { background: #2f4069; color: #4abfff;}
+    .cat-icon { width: 26px; height: 26px; display: inline-block; background: #222c; border-radius: 50%; text-align: center; line-height: 26px; font-size: 1.15rem;}
+    .cat-count { margin-left: auto; font-size:0.98rem; opacity:0.6; font-weight:500;}
+    .topnav { width: 100%; padding: 0 32px; background: #1b2748; height: 62px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1.5px solid #222; font-family: 'Orbitron', Arial, sans-serif;}
+    .topnav .logo { font-size:2rem; font-family: 'Orbitron', Arial, sans-serif; color: #4abfff; letter-spacing:2px; display:flex;align-items:center;gap:8px;}
+    .topnav .nav-links { display: flex; gap: 30px; font-size: 1.12rem; color: #fff; font-family: 'Orbitron', Arial, sans-serif;}
+    .topnav .nav-links span { cursor: pointer; opacity:0.9; transition: opacity 0.14s;}
+    .topnav .nav-links span:hover { opacity:1; color:#4abfff;}
+    .topnav .balance-box { background: #181825; color: #1ae636; font-family: 'Orbitron', Arial, sans-serif; font-size: 1.15rem; padding: 6px 20px; border-radius: 10px; font-weight: bold; margin-right: 18px; box-shadow: 0 0 8px #4abfff22; border: 1px solid #4abfff44; letter-spacing: 1px; display: flex; align-items: center; gap: 8px;}
+    .topnav .deposit-btn { background: #1e88ff; color: #fff; font-family: 'Orbitron', Arial, sans-serif; font-size: 1.05rem; padding: 12px 32px; border-radius: 14px; border: none; font-weight: bold; margin-left: 18px; cursor: pointer; box-shadow: 0 0 8px #4abfff77;}
+    .game-area { width: 650px; background: #181825; border-radius: 22px; margin: 38px auto 0 auto; box-shadow: 0 0 22px #4abfff55; padding: 0 0 20px 0; overflow: hidden; position: relative;}
+    .multipliers { background: #15192b; padding: 8px 24px; font-size: 1.13rem; color: #b3b3ff;
+      display: grid; grid-template-columns: repeat(8, 1fr); grid-template-rows: repeat(2, auto); gap: 0px 12px; justify-content: center; align-items: center;
+      border-bottom:1px solid #222; font-family: 'Orbitron', Arial, sans-serif;}
+    .multipliers .mult { color: #d40076; font-weight: bold; margin-right: 6px; text-align:center;}
+    .multipliers .mult.green { color: #25ff25;}
+    .multipliers .mult.blue { color: #4abfff;}
+    .resp { margin: 22px auto 0 auto; background: #181825; border-radius: 16px; color: #4abfff; font-family: 'Orbitron', Arial, sans-serif; font-size: 1.16rem; width: 620px; padding: 12px 20px; box-shadow: 0 0 12px #4abfff33; text-align: center; letter-spacing: 1px;}
+    .bet-history-panel {
+      width: 650px;
+      margin: 0 auto 0 auto;
+      background: #15192b;
+      border-radius: 0 0 16px 16px;
+      box-shadow: 0 0 12px #4abfff33;
+      font-family: 'Orbitron', Arial, sans-serif;
+      padding: 0 24px 12px 24px;
+      position: relative;
+    }
+    .bet-history-mult-row {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      grid-template-rows: repeat(2, auto);
+      gap: 0px 12px;
+      justify-content: center;
+      align-items: center;
+      font-size: 1.13rem;
+      margin: 10px 0 0 0;
+    }
+    .bet-history-mult {
+      color: #d40076;
+      font-weight: bold;
+      text-align:center;
+      font-family: 'Orbitron', Arial, sans-serif;
+      padding: 0px;
+      margin: 0;
+    }
+    .bet-history-mult.green { color: #25ff25;}
+    .bet-history-mult.blue { color: #4abfff;}
+    .bet-history-mult-row .bet-history-mult { background: none; }
+    .bet-history-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 12px;
+      font-size: 1.03rem;
+    }
+    .bet-history-table th, .bet-history-table td {
+      padding: 4px 6px;
+      text-align: center;
+      background: none;
+    }
+    .bet-history-table th { color: #4abfff; font-size: 1.06rem; }
+    .bet-history-table .win { color: #1ae636; font-weight: bold; }
+    .bet-history-table .lost { color: #d40076; font-weight: bold; }
+    .bet-history-table tr:nth-child(even) td { background: #2224; }
+    .aviator-panel { background: radial-gradient(circle at 30% 70%, #222 0px, #181825 60%, #1b2748 100%);
+      border-radius: 18px; margin: 18px 18px 0 18px; padding: 24px 0; box-shadow: 0 0 18px #0e122088 inset;
+      text-align: center; position: relative; overflow: hidden; height: 220px; display: flex; flex-direction: column; align-items: center; justify-content: center;}
+    .aviator-panel .multiplier-big { font-size:4.2rem; font-family: 'Orbitron', Arial, sans-serif; color: #4abfff; font-weight: bold; text-shadow: 0 0 24px #4abfff, 0 0 40px #d40076; margin-bottom: 0; letter-spacing:2px; z-index: 2; position: relative;}
+    .aviator-panel .plane-anim { position: absolute; left: 55px; bottom: 44px; z-index: 2; transition: left 0.3s cubic-bezier(.48,.16,.34,1), bottom 0.2s cubic-bezier(.48,.16,.34,1); width:95px;height:60px;}
+    .bet-panel { background: #181825; border-radius: 18px; margin: 18px 18px 0 18px; padding: 18px 24px; box-shadow: 0 0 8px #4abfff44; display: flex; flex-direction: column; align-items: center;}
+    .bet-tabs { display: flex; gap: 18px; margin-bottom: 10px; font-family: 'Orbitron', Arial, sans-serif;}
+    .bet-tab { background: #222; color: #4abfff; border-radius: 8px 8px 0 0; padding: 7px 24px; font-size: 1.12rem; cursor: pointer; opacity: 0.8; border: none; font-weight: bold; transition: background 0.14s, color 0.14s;}
+    .bet-tab.active { background: #1e88ff; color: #fff; opacity: 1;}
+    .bet-row, .auto-row { display: flex; align-items:center; gap:18px; font-size:1.32rem; font-family: 'Orbitron', Arial, sans-serif; margin-bottom: 11px;}
+    .auto-row { gap: 28px; font-size: 1.07rem; margin-bottom: 0; align-items: flex-end;}
+    .auto-label { color: #4abfff; font-size: 1.03rem; margin-right: 7px; font-family: 'Orbitron', Arial, sans-serif; font-weight: 500;}
+    .auto-slider { margin-right: 12px;}
+    .auto-checkbox { transform: scale(1.35); margin-right: 7px;}
+    .bet-amount { display: flex; align-items:center; gap:6px; background: #222; border-radius: 10px; padding: 5px 14px; font-size:1.25rem; color: #4abfff;}
+    .bet-amount span { cursor: pointer; background: #121a2f; padding: 2px 10px; border-radius: 5px; font-size:1.3rem; font-weight:bold; transition: background 0.12s; user-select:none;}
+    .bet-amount span:hover { background: #0e1220;}
+    .chip-btns { display: flex; gap:8px; margin-top:7px;}
+    .chip-btn { background: #232a4e; color: #fff; font-size: 1.06rem; border-radius: 7px; padding: 6px 15px; font-family: 'Orbitron', Arial, sans-serif; border: none; cursor: pointer; outline: none; transition: background 0.11s; margin-right:2px;}
+    .chip-btn:hover { background: #4abfff; color: #111;}
+    .green-btn { background: #1ae636; color: #131313; font-size:1.35rem; font-family: 'Orbitron', Arial, sans-serif; font-weight: bold; border-radius: 10px; padding: 12px 44px; border:none; box-shadow: 0 0 12px #1ae63666; margin-left:18px; margin-top:4px; cursor:pointer; transition: background 0.16s, color 0.16s;}
+    .green-btn:active, .green-btn:hover { background: #14c028; color: #fff; box-shadow: 0 0 16px #1ae636cc;}
+    .cashout-btn { background: #d40076; color: #fff; font-size:1.2rem; font-family: 'Orbitron', Arial, sans-serif; font-weight: bold; border-radius: 10px; padding: 12px 38px; border:none; box-shadow: 0 0 12px #d40076a1; margin-left:18px; margin-top:4px; cursor:pointer; transition: background 0.16s, color 0.16s;}
+    .cashout-btn:active, .cashout-btn:hover { background: #c0392b; color: #fff;}
+    .cashout-btn:disabled { background: #222; color: #999; box-shadow: none;}
+    .bet-panel .inr { font-size:1.07rem; margin-left:8px; color:#4abfff; opacity:0.7; font-family: 'Orbitron', Arial, sans-serif; font-weight: 600;}
+  </style>
+</head>
+<body>
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <div class="sidebar-header">DHARMESH <span style="font-size:1.3rem;">🇮🇳</span></div>
+    <div class="categories">
+      <div class="category"><span class="cat-icon">🎮</span> All Games <span class="cat-count">383</span></div>
+      <div class="category"><span class="cat-icon">🔥</span> Popular <span class="cat-count">383</span></div>
+      <div class="category"><span class="cat-icon">🆕</span> New Games <span class="cat-count">926</span></div>
+      <div class="category"><span class="cat-icon">🎲</span> Live Games <span class="cat-count">272</span></div>
+      <div class="category"><span class="cat-icon">🎰</span> Slots <span class="cat-count">6957</span></div>
+      <div class="category"><span class="cat-icon">✈️</span> Crash Games <span class="cat-count">152</span></div>
+      <div class="category"><span class="cat-icon">🌏</span> Local Games <span class="cat-count">331</span></div>
+      <div class="category"><span class="cat-icon">⚡</span> Fast Games <span class="cat-count">464</span></div>
+      <div class="category"><span class="cat-icon">🔒</span> DHARMESH Exclusives <span class="cat-count">35</span></div>
+      <div class="category"><span class="cat-icon">🎲</span> Roulette <span class="cat-count">238</span></div>
+      <div class="category"><span class="cat-icon">🇮🇳</span> Andar Bahar <span class="cat-count">222</span></div>
+      <div class="category"><span class="cat-icon">🃏</span> Blackjack <span class="cat-count">619</span></div>
+    </div>
+  </div>
+  <!-- Main Content -->
+  <div class="main-content">
+    <!-- Top Navigation -->
+    <div class="topnav">
+      <div class="logo">DHARMESH <span style="font-size:1.3rem;">🇮🇳</span></div>
+      <div class="nav-links">
+        <span>Main</span>
+        <span>LIVE</span>
+        <span>SPORTS</span>
+        <span>Casino</span>
+        <span>Live Dealers</span>
+        <span>TV Games</span>
+        <span>eSport</span>
+        <span>Bonuses</span>
+      </div>
+      <div class="balance-box">
+        Balance: ₹<span id="balanceBox">10000.00</span>
+      </div>
+      <button class="deposit-btn">1 CLICK DEPOSIT</button>
+    </div>
+    <!-- Resp Panel -->
+    <div class="resp" id="respBox">Welcome to Dharmesh Aviator! Place your bet and fly high!</div>
+    <!-- Bet History Panel (with multipliers row style like Image 1) -->
+    <div class="bet-history-panel">
+      <div class="bet-history-mult-row" id="betHistoryMultRow">
+        <!-- Multiplier values will be injected here -->
+      </div>
+      <table class="bet-history-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Bet</th>
+            <th>Multiplier</th>
+            <th>Payout</th>
+            <th>Result</th>
+          </tr>
+        </thead>
+        <tbody id="betHistoryBody">
+          <!-- history rows -->
+        </tbody>
+      </table>
+    </div>
+    <!-- Game Area -->
+    <div class="game-area">
+      <!-- Multipliers Row -->
+      <div class="multipliers" id="multiplierRow">
+        <span class="mult green">2.28x</span>
+        <span class="mult">3.60x</span>
+        <span class="mult">3.52x</span>
+        <span class="mult blue">1.40x</span>
+        <span class="mult">2.30x</span>
+        <span class="mult">1.41x</span>
+        <span class="mult">1.08x</span>
+        <span class="mult blue">1.00x</span>
+        <span class="mult">1.34x</span>
+        <span class="mult green">6.83x</span>
+        <span class="mult">1.65x</span>
+        <span class="mult">2.57x</span>
+      </div>
+      <!-- Aviator Panel -->
+      <div class="aviator-panel">
+        <div class="multiplier-big" id="bigMultiplier">1.00x</div>
+        <!-- Plane SVG from your Image (Red Aviator Plane) -->
+        <svg class="plane-anim" id="planeSVG" viewBox="0 0 95 60">
+          <g>
+            <path d="M6,48 Q25,35 58,22 Q90,10 95,8 Q85,14 53,26 Q30,35 13,43 Q9,46 6,48Z" fill="#E30613"/>
+            <rect x="66" y="10" width="18" height="3" rx="1.5" fill="#E30613" transform="rotate(-13 75 11.5)"/>
+            <rect x="60" y="18" width="8" height="2" rx="1" fill="#E30613" transform="rotate(-8 64 19)"/>
+            <polygon points="69,18 80,13 83,17 70,21" fill="#E30613"/>
+            <rect x="80" y="5" width="13" height="2" rx="1" fill="#E30613" transform="rotate(17 86.5 6)"/>
+            <polygon points="72,23 83,20 85,24 74,26" fill="#E30613"/>
+            <rect x="71" y="27" width="13" height="2" rx="1" fill="#E30613" transform="rotate(6 77.5 28)"/>
+            <text x="42" y="22" font-size="10" font-family="Orbitron, Arial, sans-serif" fill="#E30613" font-weight="bold">X</text>
+            <ellipse cx="65" cy="6" rx="2" ry="5" fill="#E30613" transform="rotate(20 65 6)"/>
+          </g>
+        </svg>
+      </div>
+      <!-- Bet Panel With Tabs -->
+      <div class="bet-panel">
+        <div class="bet-tabs">
+          <button class="bet-tab active" id="tabBet" onclick="showTab('bet')">Bet</button>
+          <button class="bet-tab" id="tabAuto" onclick="showTab('auto')">Auto</button>
+        </div>
+        <div id="panelBet">
+          <div class="bet-row">
+            <div class="bet-amount">
+              <span onclick="changeBet(-1)">-</span>
+              <input type="number" id="betInput" value="10.00" min="1" style="width:60px;border:none;background:transparent;color:#fff;font-size:1.25rem;text-align:center;">
+              <span onclick="changeBet(1)">+</span>
+              <span class="inr">INR</span>
+            </div>
+            <button class="green-btn" onclick="startBet()" id="betBtn">Bet<br><span id="betBtnAmt">10.00 INR</span></button>
+            <button class="cashout-btn" onclick="cashOut()" id="cashoutBtn" disabled>Cash Out</button>
+          </div>
+          <div class="chip-btns">
+            <button class="chip-btn" onclick="setBet(100)">100</button>
+            <button class="chip-btn" onclick="setBet(200)">200</button>
+            <button class="chip-btn" onclick="setBet(500)">500</button>
+            <button class="chip-btn" onclick="setBet(1000)">1,000</button>
+          </div>
+        </div>
+        <div id="panelAuto" style="display:none;">
+          <div class="auto-row">
+            <label class="auto-label">
+              <input type="checkbox" id="autoBet" class="auto-checkbox"> Auto Bet
+            </label>
+            <label class="auto-label">
+              Auto Withdraw at
+              <input type="number" id="autoWithdraw" class="auto-slider" value="2.00" min="1.01" max="100" step="0.01" style="width:60px;text-align:center;">
+              x
+            </label>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script>
+    let multiplier = 1.00;
+    let running = false;
+    let crashed = false;
+    let betAmount = 10.00;
+    let crashAt = 0;
+    let cashout = false;
+    let balance = 10000.00;
+    let autoBetEnabled = false;
+    let autoWithdrawValue = 2.00;
+    let betHistory = [];
+    let betHistoryMultipliers = [];
+
+    function updateMultiplierDisplay(val){
+      document.getElementById("bigMultiplier").textContent = val.toFixed(2) + "x";
+    }
+    function updateBetBtn(val){
+      document.getElementById("betBtnAmt").textContent = val.toFixed(2) + " INR";
+    }
+    function updateBalance(val){
+      document.getElementById("balanceBox").textContent = val.toFixed(2);
+    }
+    function showResp(msg) {
+      document.getElementById("respBox").textContent = msg;
+    }
+    function changeBet(delta){
+      let input = document.getElementById("betInput");
+      let val = parseFloat(input.value);
+      val += delta;
+      if(val < 1) val = 1;
+      input.value = val.toFixed(2);
+      updateBetBtn(val);
+    }
+    function setBet(val){
+      document.getElementById("betInput").value = val.toFixed(2);
+      updateBetBtn(val);
+    }
+    document.getElementById("betInput").addEventListener("input", function(){
+      let val = parseFloat(this.value);
+      if(isNaN(val) || val < 1) val = 1;
+      updateBetBtn(val);
+    });
+    function showTab(tab){
+      document.getElementById("tabBet").classList.remove("active");
+      document.getElementById("tabAuto").classList.remove("active");
+      document.getElementById("panelBet").style.display = tab === "bet" ? "" : "none";
+      document.getElementById("panelAuto").style.display = tab === "auto" ? "" : "none";
+      document.getElementById(tab==="bet"?"tabBet":"tabAuto").classList.add("active");
+    }
+    document.getElementById("autoBet").addEventListener("change", function(){
+      autoBetEnabled = this.checked;
+      showResp(autoBetEnabled ? "Auto Bet enabled!" : "Auto Bet disabled.");
+    });
+    document.getElementById("autoWithdraw").addEventListener("input", function(){
+      let val = parseFloat(this.value);
+      if(isNaN(val) || val < 1.01) val = 1.01;
+      autoWithdrawValue = val;
+      showResp("Auto Withdraw at "+autoWithdrawValue.toFixed(2)+"x set.");
+    });
+
+    function startBet(){
+      if(running) return;
+      betAmount = parseFloat(document.getElementById("betInput").value);
+      if(betAmount > balance) {
+        showResp("Insufficient balance!");
+        return;
+      }
+      running = true;
+      crashed = false;
+      cashout = false;
+      multiplier = 1.00;
+      balance -= betAmount;
+      updateBalance(balance);
+      updateMultiplierDisplay(multiplier);
+      movePlane(55,44);
+      crashAt = (Math.random()*5+1.6).toFixed(2);
+      document.getElementById("cashoutBtn").disabled = false;
+      document.getElementById("betBtn").disabled = true;
+      showResp("Flight started! Crash at random multiplier. Cash out anytime.");
+      animateMultiplier();
+    }
+
+    function animateMultiplier(){
+      if(!running) return;
+      // SLOWEST SPEED (~80% less than original)
+      if(multiplier < 1.8) {
+        multiplier += (0.04 + Math.random()*0.03) * 0.2;
+      } else if(multiplier < 2.8) {
+        multiplier += (0.08 + Math.random()*0.04) * 0.2;
+      } else if(multiplier < 4.5) {
+        multiplier += (0.13 + Math.random()*0.08) * 0.2;
+      } else {
+        multiplier += (0.21 + Math.random()*0.18) * 0.2;
+      }
+      let left = 55 + Math.min(multiplier*42, 460);
+      let bottom = 44 + Math.sin(multiplier*1.2)*16 + Math.max(multiplier-2.5,0)*9;
+      movePlane(left, bottom);
+      if(!cashout && multiplier >= autoWithdrawValue) {
+        cashOut(true);
+      }
+      if(!cashout && multiplier >= crashAt){
+        running = false;
+        crashed = true;
+        document.getElementById("cashoutBtn").disabled = true;
+        document.getElementById("betBtn").disabled = false;
+        updateMultiplierDisplay(crashAt);
+        addBetHistory('Crash', crashAt, 0);
+        addBetHistoryMultiplier(crashAt, false);
+        showResp(`💥 Flight crashed at ${crashAt}x!`);
+        setTimeout(()=>{
+          updateMultiplierDisplay(1.00); 
+          movePlane(55,44); 
+          showResp("Ready for next round. Place your bet!"); 
+          autoBetNext();
+        }, 1200);
+        return;
+      }
+      if(running) {
+        updateMultiplierDisplay(multiplier);
+        setTimeout(animateMultiplier, 110 - Math.min(60, multiplier*8));
+      }
+    }
+    function cashOut(isAuto){
+      if(!running || crashed || cashout) return;
+      cashout = true;
+      document.getElementById("cashoutBtn").disabled = true;
+      document.getElementById("betBtn").disabled = false;
+      let win = betAmount * multiplier;
+      balance += win;
+      updateBalance(balance);
+      updateMultiplierDisplay(multiplier);
+      addBetHistory('Cashed Out', multiplier, win);
+      addBetHistoryMultiplier(multiplier, true);
+      showResp((isAuto?"🟢 Auto ":"✅")+"Cashed out at "+multiplier.toFixed(2)+"x. Win: ₹"+win.toFixed(2));
+      // Don't stop animation; let plane fly till crash
+    }
+    // Bet history tracking
+    function addBetHistory(type, mult, payout) {
+      let entry = {
+        bet: betAmount,
+        multiplier: mult,
+        payout: payout ? payout : 0,
+        result: (type === 'Cashed Out') ? 'Win' : 'Crash'
+      };
+      betHistory.unshift(entry);
+      if(betHistory.length > 10) betHistory.pop();
+      renderBetHistory();
+    }
+    // Panel multipliers (top line, colored)
+    function addBetHistoryMultiplier(multiplier, isWin){
+      let obj = { value: multiplier, win: isWin };
+      betHistoryMultipliers.unshift(obj);
+      if(betHistoryMultipliers.length > 16) betHistoryMultipliers.pop();
+      renderBetHistoryMultipliers();
+    }
+    function renderBetHistoryMultipliers(){
+      // Display in two rows of 8
+      let html = "";
+      for(let i=0; i<16; i++){
+        let m = betHistoryMultipliers[i];
+        let classes = "bet-history-mult";
+        if(m){
+          if(m.value >= 2) classes += " green";
+          if(m.value < 1.5) classes += " blue";
+          html += `<span class="${classes}">${parseFloat(m.value).toFixed(2)}x</span>`;
+        } else {
+          html += `<span class="${classes}" style="color:#444;">--</span>`;
+        }
+      }
+      document.getElementById("betHistoryMultRow").innerHTML = html;
+    }
+    function renderBetHistory() {
+      let rows = "";
+      let bh = betHistory;
+      for(let i=0; i<bh.length; i++) {
+        let e = bh[i];
+        rows += `<tr>
+          <td>${i+1}</td>
+          <td>₹${e.bet.toFixed(2)}</td>
+          <td>${e.multiplier.toFixed(2)}x</td>
+          <td>${e.payout ? '₹'+e.payout.toFixed(2) : '-'}</td>
+          <td class="${e.result==='Win'?'win':'lost'}">${e.result}</td>
+        </tr>`;
+      }
+      if(rows === "") rows = `<tr><td colspan="5" style="color:#999;font-size:1.02rem;">No bets yet</td></tr>`;
+      document.getElementById("betHistoryBody").innerHTML = rows;
+    }
+    function autoBetNext(){
+      if(autoBetEnabled && balance >= betAmount){
+        setTimeout(startBet, 1500);
+      }
+    }
+    function movePlane(left, bottom){
+      let plane = document.getElementById('planeSVG');
+      plane.style.left = left + 'px';
+      plane.style.bottom = bottom + 'px';
+    }
+    window.onload = function() {
+      updateBalance(balance);
+      updateBetBtn(betAmount);
+      showResp("Welcome to Dharmesh Aviator! Place your bet and fly high!");
+      renderBetHistory();
+      renderBetHistoryMultipliers();
+    }
+  </script>
+</body>
+</html>
